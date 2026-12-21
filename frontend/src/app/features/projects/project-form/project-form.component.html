@@ -1,0 +1,84 @@
+<div class="page-head">
+  <div>
+    <h1>{{ id ? 'Editar proyecto' : 'Nuevo proyecto' }}</h1>
+    <p class="muted">Los campos marcados con * son obligatorios</p>
+  </div>
+  <a [routerLink]="id ? ['/proyectos', id] : ['/proyectos']" class="btn ghost">← Volver</a>
+</div>
+
+<form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (serverError()) { <div class="alert danger">{{ serverError() }}</div> }
+
+  <div class="field full">
+    <label for="title">Nombre del proyecto *</label>
+    <input id="title" formControlName="title" [class.is-invalid]="invalid('title')" placeholder="Ej: Tienda online" />
+    @if (invalid('title')) {
+      <small class="error">
+        @if (err('title','required')) { El nombre es obligatorio. }
+        @if (err('title','minlength')) { Debe tener al menos 3 caracteres. }
+        @if (err('title','maxlength')) { Máximo 150 caracteres. }
+      </small>
+    }
+  </div>
+
+  <div class="field full">
+    <label for="description">Descripción *</label>
+    <textarea id="description" rows="3" formControlName="description" [class.is-invalid]="invalid('description')"></textarea>
+    @if (invalid('description')) {
+      <small class="error">
+        @if (err('description','required')) { La descripción es obligatoria. }
+        @if (err('description','minlength')) { Debe tener al menos 10 caracteres ({{ form.controls.description.value.length }}/10). }
+      </small>
+    }
+  </div>
+
+  <div class="field">
+    <label for="client">Cliente *</label>
+    <select id="client" formControlName="client" [class.is-invalid]="invalid('client')">
+      <option [ngValue]="null" disabled>Seleccione un cliente</option>
+      @for (c of clients(); track c.id) { <option [ngValue]="c.id">{{ c.name }} — {{ c.company }}</option> }
+    </select>
+    @if (invalid('client')) { <small class="error">Debe seleccionar un cliente.</small> }
+  </div>
+
+  <div class="field">
+    <label for="freelancer">Freelancer responsable</label>
+    <select id="freelancer" formControlName="freelancer">
+      <option [ngValue]="null">Sin asignar</option>
+      @for (f of freelancers(); track f.id) { <option [ngValue]="f.id">{{ f.name }}</option> }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="priority">Prioridad *</label>
+    <select id="priority" formControlName="priority">
+      @for (p of priorities; track p[0]) { <option [value]="p[0]">{{ p[1] }}</option> }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="budget">Presupuesto (CLP) *</label>
+    <input id="budget" type="number" min="0" formControlName="budget" [class.is-invalid]="invalid('budget')" />
+    @if (invalid('budget')) { <small class="error">El presupuesto debe ser 0 o mayor.</small> }
+  </div>
+
+  <div class="field">
+    <label for="start_date">Fecha de inicio *</label>
+    <input id="start_date" type="date" formControlName="start_date" [class.is-invalid]="invalid('start_date')" />
+    @if (invalid('start_date')) { <small class="error">Ingrese una fecha de inicio válida.</small> }
+  </div>
+
+  <div class="field">
+    <label for="due_date">Fecha de entrega *</label>
+    <input id="due_date" type="date" formControlName="due_date"
+           [class.is-invalid]="invalid('due_date') || (form.hasError('dateRange') && form.controls.due_date.touched)" />
+    @if (invalid('due_date')) { <small class="error">Ingrese una fecha de entrega válida.</small> }
+    @if (form.hasError('dateRange') && form.controls.due_date.touched) {
+      <small class="error">La fecha de entrega no puede ser anterior a la de inicio.</small>
+    }
+  </div>
+
+  <div class="actions full">
+    <button type="submit" class="btn primary" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Guardar proyecto' }}</button>
+  </div>
+</form>
