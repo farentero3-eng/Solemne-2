@@ -1,0 +1,52 @@
+<div class="page-head">
+  <div>
+    <h1>Tablero de proyectos</h1>
+    <p class="muted">Resumen general de tus proyectos y entregables</p>
+  </div>
+  <a routerLink="/proyectos/nuevo" class="btn primary">+ Nuevo proyecto</a>
+</div>
+
+@if (notif.items().length) {
+  <div class="alert danger banner">
+    <strong>⚠️ Tienes {{ notif.items().length }} alerta(s) de entregas.</strong>
+    <ul>
+      @for (n of notif.items().slice(0, 4); track $index) { <li>{{ n.message }}</li> }
+    </ul>
+  </div>
+}
+
+@if (data(); as d) {
+  <section class="grid stats">
+    <app-stat-card label="Proyectos totales" [value]="d.total_projects" />
+    <app-stat-card label="En progreso" [value]="d.by_status.EN_PROGRESO" color="#3b82f6" />
+    <app-stat-card label="Finalizados" [value]="d.by_status.FINALIZADO" color="#10b981" />
+    <app-stat-card label="Atrasados" [value]="d.by_status.ATRASADO" color="#ef4444" />
+    <app-stat-card label="Progreso promedio" [value]="d.average_progress + '%'" color="#6366f1"
+                   [hint]="d.deliverables_done + ' de ' + d.deliverables_total + ' entregables'" />
+  </section>
+
+  <section class="grid charts">
+    <div class="card">
+      <h3>Proyectos por estado</h3>
+      <app-donut-chart [slices]="statusSlices()" centerLabel="proyectos" />
+    </div>
+    <div class="card">
+      <h3>Progreso por proyecto (% entregado)</h3>
+      <app-bar-chart [items]="progressBars()" [max]="100" suffix="%" />
+    </div>
+    <div class="card">
+      <h3>Proyectos por prioridad</h3>
+      <app-bar-chart [items]="priorityBars()" />
+    </div>
+    <div class="card">
+      <h3>Proyectos por cliente</h3>
+      <app-bar-chart [items]="clientBars()" />
+    </div>
+  </section>
+}
+
+<h2>Requieren atención</h2>
+<section class="grid cards">
+  @for (p of urgent(); track p.id) { <app-project-card [project]="p" /> }
+  @empty { <p class="muted">No hay proyectos urgentes. ¡Buen trabajo!</p> }
+</section>
