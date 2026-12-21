@@ -1,0 +1,18 @@
+.topbar {
+  position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 24px;
+  padding: 12px 28px; background: linear-gradient(90deg, #1e1b4b, #4338ca); color: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,.15);
+}
+.brand { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+.logo { background: #fff; color: #4338ca; border-radius: 8px; padding: 3px 7px; font-size: .9rem; }
+nav { display: flex; gap: 6px; flex: 1; }
+nav a { color: rgba(255,255,255,.85); text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 500; }
+nav a:hover, nav a.active { background: rgba(255,255,255,.16); color: #fff; }
+.menu-btn { display: none; background: none; border: 0; color: #fff; font-size: 1.4rem; cursor: pointer; }
+@media (max-width: 720px) {
+  .topbar { padding: 10px 16px; gap: 12px; }
+  .brand { flex: 1; }
+  .menu-btn { display: block; }
+  nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; background: #312e81; padding: 10px; }
+  nav.open { display: flex; }
+}

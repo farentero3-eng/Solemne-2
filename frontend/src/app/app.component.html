@@ -1,0 +1,16 @@
+<header class="topbar">
+  <button class="menu-btn" (click)="menuOpen.set(!menuOpen())" aria-label="Menú">☰</button>
+  <a routerLink="/" class="brand"><span class="logo">FW</span> FreeWorks</a>
+  <nav [class.open]="menuOpen()" (click)="menuOpen.set(false)">
+    <a routerLink="/tablero" routerLinkActive="active">📊 Tablero</a>
+    <a routerLink="/proyectos" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">📁 Proyectos</a>
+    <a routerLink="/proyectos/nuevo" routerLinkActive="active">➕ Nuevo</a>
+  </nav>
+  <app-notification-panel />
+</header>
+<main class="container">
+  <router-outlet />
+</main>
+@if (notif.toast(); as t) {
+  <div class="toast" [class.error]="t.type === 'error'">{{ t.text }}</div>
+}
