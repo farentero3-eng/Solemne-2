@@ -1,0 +1,95 @@
+@if (project(); as p) {
+  <div class="page-head">
+    <div>
+      <a routerLink="/proyectos" class="back">← Proyectos</a>
+      <h1>{{ p.title }}</h1>
+      <div class="badges">
+        <app-status-badge [status]="p.status!" />
+        <app-priority-badge [priority]="p.priority" />
+      </div>
+    </div>
+    <div class="head-actions">
+      <a [routerLink]="['/proyectos', p.id, 'editar']" class="btn ghost">✏️ Editar</a>
+      <button class="btn danger-outline" (click)="remove()">🗑 Eliminar</button>
+    </div>
+  </div>
+
+  @if (p.status === 'ATRASADO' || (p.late_deliverables ?? 0) > 0) {
+    <div class="alert danger">
+      ⚠️ @if (p.status === 'ATRASADO') { Este proyecto está atrasado. }
+      @if ((p.late_deliverables ?? 0) > 0) { Tiene {{ p.late_deliverables }} entregable(s) fuera de plazo. }
+    </div>
+  } @else if (p.status !== 'FINALIZADO' && (p.days_remaining ?? 99) <= 7) {
+    <div class="alert warning">⏰ Quedan {{ p.days_remaining }} día(s) para la entrega final.</div>
+  }
+
+  <section class="grid detail">
+    <div class="card">
+      <h3>Información</h3>
+      <p>{{ p.description }}</p>
+      <dl class="info">
+        <dt>Cliente</dt><dd>{{ p.client_name }}</dd>
+        <dt>Freelancer</dt><dd>{{ p.freelancer_name || 'Sin asignar' }}</dd>
+        <dt>Inicio</dt><dd>{{ p.start_date | date:'dd-MM-yyyy' }}</dd>
+        <dt>Entrega</dt><dd>{{ p.due_date | date:'dd-MM-yyyy' }}</dd>
+        <dt>Días restantes</dt><dd [class.text-danger]="(p.days_remaining ?? 0) < 0">{{ p.days_remaining }}</dd>
+        <dt>Presupuesto</dt><dd>$ {{ p.budget | number:'1.0-0':'es' }}</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3>Progreso del proyecto</h3>
+      <app-donut-chart [slices]="slices(p)" [centerText]="p.progress + '%'" centerLabel="entregado" />
+      <app-progress-bar [value]="p.progress ?? 0" />
+    </div>
+
+    <div class="card">
+      <h3>Cambiar estado</h3>
+      <p class="muted">Estado actual: <strong>{{ labels[p.status!] }}</strong></p>
+      <div class="status-buttons">
+        @for (s of p.allowed_transitions; track s) {
+          <button class="btn status-btn" [class]="'btn status-btn s-' + s" (click)="changeStatus(s)">→ {{ labels[s] }}</button>
+        } @empty { <p class="muted">Sin transiciones disponibles.</p> }
+      </div>
+      <small class="muted">Solo se puede finalizar cuando todos los entregables están entregados. El estado "Atrasado" se asigna automáticamente al vencer la fecha.</small>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h3>Entregables ({{ p.deliverables?.length }})</h3>
+      @if (p.status !== 'FINALIZADO') {
+        <button class="btn primary sm" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancelar' : '+ Agregar entregable' }}</button>
+      }
+    </div>
+    @if (showForm()) {
+      <app-deliverable-form [projectId]="p.id!" [minDate]="p.start_date" (saved)="showForm.set(false); load()" />
+    }
+    <ul class="deliverables">
+      @for (d of p.deliverables; track d.id) {
+        <li [class.done]="d.delivered" [class.late]="d.is_late">
+          <input type="checkbox" [checked]="d.delivered" (change)="toggle(d.id!)" [attr.aria-label]="'Marcar ' + d.title" />
+          <div class="d-body">
+            <strong>{{ d.title }}</strong>
+            <small class="muted">{{ d.description }}</small>
+            <div class="d-meta">
+              <span>📅 {{ d.due_date | date:'dd-MM-yyyy' }}</span>
+              @if (d.file_name) { <span>📎 {{ d.file_name }}</span> }
+              @if (d.delivered) { <span class="badge s-FINALIZADO">Entregado {{ d.delivered_at | date:'dd-MM' }}</span> }
+              @else if (d.is_late) { <span class="badge s-ATRASADO">Atrasado</span> }
+              @else { <span class="badge s-PENDIENTE">Pendiente</span> }
+            </div>
+          </div>
+          <button class="icon-btn" (click)="removeDeliverable(d.id!)" title="Eliminar">✕</button>
+        </li>
+      } @empty { <p class="muted">Este proyecto aún no tiene entregables.</p> }
+    </ul>
+  </section>
+
+  <section class="card">
+    <h3>Comentarios del cliente</h3>
+    <app-comment-list [projectId]="p.id!" [clientId]="p.client" [comments]="p.comments ?? []" (saved)="load()" />
+  </section>
+} @else {
+  <p class="muted">Cargando...</p>
+}
